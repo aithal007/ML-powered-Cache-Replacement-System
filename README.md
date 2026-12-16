@@ -31,7 +31,28 @@ python 0_augment_azure_trace.py      # Augment 8k → 100k
 python 1_feature_engineering.py      # Extract features
 python 2_train_model.py              # Train all 3 models
 python 3_benchmark.py                # Compare all 4 policies
+
+# Or train PyTorch LSTM + LightGBM serving models & run async REST microservice
+python -m serving.models
+uvicorn serving.app:app --host 0.0.0.0 --port 8000
+python benchmarks/latency_benchmark.py
+
+# Containerized deployment
+docker compose up --build -d
 ```
+
+---
+
+## ⚡ Low-Latency Asynchronous Serving (`<5ms` Inference)
+
+Both **LightGBM** and **PyTorch LSTM** are deployed via **FastAPI** (`serving/app.py`) with `orjson` serialization and Docker (`Dockerfile`, `docker-compose.yml`), exposing `/v1/predict`, `/v1/evict`, `/health`, and `/metrics`.
+
+Verified locally across 500 requests (16 candidate cache blocks per request, `artifacts/latency_benchmark.json`):
+
+| Model | Inference p50 | Inference p95 | Inference p99 | E2E API p99 |
+|-------|---------------|---------------|---------------|-------------|
+| **LightGBM** | **0.3836 ms** | **0.4826 ms** | **0.9828 ms** | **2.6697 ms** |
+| **PyTorch LSTM** | **1.8032 ms** | **2.4790 ms** | **3.5009 ms** | **4.9733 ms** |
 
 ---
 
@@ -83,6 +104,13 @@ python 3_benchmark.py                # Compare all 4 policies
 ├── 2_train_model.py            # Train LightGBM + RF + LSTM
 ├── 3_benchmark.py              # Compare all 4 policies
 ├── cache_simulator.py          # LRU & ML cache implementations
+├── serving/
+│   ├── models.py               # PyTorch LSTM + LightGBM + 8-feature pipeline
+│   └── app.py                  # Async FastAPI REST microservice (/v1/predict, /v1/evict)
+├── benchmarks/latency_benchmark.py
+├── tests/test_cache_serving.py
+├── Dockerfile
+├── docker-compose.yml
 └── requirements.txt            # Dependencies
 ```
 
@@ -106,9 +134,12 @@ pandas
 numpy
 scikit-learn
 lightgbm
-tensorflow>=2.10.0
+torch
 joblib
 tqdm
+fastapi
+uvicorn[standard]
+orjson
 ```
 
 ---

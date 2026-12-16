@@ -1,0 +1,20 @@
+{
+  "lightgbm": {
+    "requests": 500,
+    "candidates_per_request": 16,
+    "inference_p50_ms": 0.3836,
+    "inference_p95_ms": 0.4826,
+    "inference_p99_ms": 0.9828,
+    "e2e_p50_ms": 1.6628,
+    "e2e_p99_ms": 2.6697
+  },
+  "lstm": {
+    "requests": 500,
+    "candidates_per_request": 16,
+    "inference_p50_ms": 1.8032,
+    "inference_p95_ms": 2.479,
+    "inference_p99_ms": 3.5009,
+    "e2e_p50_ms": 3.118,
+    "e2e_p99_ms": 4.9733
+  }
+}

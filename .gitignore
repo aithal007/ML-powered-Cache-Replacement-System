@@ -10,6 +10,7 @@ build/
 
 # ML Models
 *.pkl
+!artifacts/*.pkl
 *.h5
 *.keras
 cache_model_lstm_scaler.pkl

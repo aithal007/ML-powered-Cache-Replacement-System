@@ -1,0 +1,8 @@
+{
+  "trace_accesses": 100000,
+  "train_rows": 64000,
+  "val_rows": 16000,
+  "rmse_lgbm": 11063.19,
+  "rmse_rf": 10648.31,
+  "rmse_lstm": 11461.68
+}
